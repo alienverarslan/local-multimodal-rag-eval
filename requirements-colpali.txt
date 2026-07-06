@@ -1,0 +1,39 @@
+# ═══════════════════════════════════════════════════════════════════════════════
+# ColPali Bağımsız Ortam Gereksinimleri
+# ═══════════════════════════════════════════════════════════════════════════════
+#
+# Ana projeden AYRI bir venv'e kurulmalıdır:
+#   python -m venv venv_colpali
+#   venv_colpali\Scripts\activate
+#   pip install -r requirements-colpali.txt
+#
+# Neden ayrı? colpali-engine, FlagEmbedding/pylate ile torch/transformers
+# sürüm çakışmasına neden olur.
+# ═══════════════════════════════════════════════════════════════════════════════
+
+# ColPali modeli
+colpali-engine>=0.3.1
+# colpali-engine 0.3.15 requires transformers>=5.3.0; newer 5.x versions break llava PEFT loading
+transformers>=5.3.0,<5.4.0
+
+# PDF işleme (sayfa → PNG render)
+pymupdf>=1.24
+pillow>=10.0
+pdfplumber>=0.10
+
+# LLM (cevap üretimi)
+litellm>=1.83.0,!=1.82.7,!=1.82.8
+ollama>=0.2
+
+# RAGAS değerlendirme
+ragas>=0.1.14
+langchain>=0.2
+langchain-ollama>=0.2
+langchain-community>=0.2
+
+# Yardımcı
+pyyaml>=6.0
+tqdm>=4.66
+numpy>=1.26
+pandas>=2.1
+rich>=13.0

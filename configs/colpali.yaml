@@ -1,0 +1,61 @@
+# ═══════════════════════════════════════════════════════════════════════════════
+# ColPali Standalone Pipeline Configuration
+# ═══════════════════════════════════════════════════════════════════════════════
+#
+# This pipeline runs in a SEPARATE Python environment (due to dependency conflicts).
+#
+# Setup:
+#   python -m venv venv_colpali
+#   venv_colpali/Scripts/activate          # Windows
+#   pip install -r requirements-colpali.txt
+#
+# Usage:
+#   python scripts/run_colpali.py
+#   python scripts/run_colpali.py --n 10   # quick test with the first 10 questions
+#
+# Results are merged with the main RAGAS report:
+#   python scripts/merge_colpali.py
+# ═══════════════════════════════════════════════════════════════════════════════
+
+document:
+  path: "akbank_earnings_presentation_4q2025.pdf"
+  language: "en"
+
+colpali:
+  model: "vidore/colpali-v1.2"
+  device: "cuda"          # ~8 GB VRAM; CPU fallback automatic
+  dpi: 150
+  top_k_pages: 5
+  batch_size: 4
+
+llm:
+  provider: "ollama"
+  model: "gemma4"
+  api_base: "http://127.0.0.1:11434"
+  temperature: 0.0
+  max_tokens: 1024
+
+# vision_rag pipeline: VLM answers directly from page images.
+# Default = qwen3-vl:8b (best: 0.823 ans_correctness, charts 0.81). Override per run with
+# --vision-model gemma4 (generator-held-constant control) or llama3.2-vision:latest (old baseline).
+vision_llm:
+  model: "qwen3-vl:8b"
+  api_base: "http://127.0.0.1:11434"
+
+evaluation:
+  metrics:
+    - faithfulness
+    - answer_relevancy
+    - context_precision
+    - context_recall
+    - answer_correctness
+  ragas_llm:
+    provider: "ollama"
+    model: "qwen3:14b"
+    reasoning: false
+    api_base: "http://127.0.0.1:11434"
+  ragas_embeddings:
+    provider: "ollama"
+    model: "nomic-embed-text"
+    api_base: "http://127.0.0.1:11434"
+  batch_size: 1

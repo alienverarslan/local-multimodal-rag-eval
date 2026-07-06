@@ -1,0 +1,41 @@
+# PDF işleme
+pdfplumber>=0.10
+pymupdf>=1.24
+pillow>=10.0
+
+# Embedding & Retrieval
+FlagEmbedding>=1.2.9
+sentence-transformers>=3.0
+chromadb>=0.5
+rank-bm25>=0.2.2
+
+# LLM (birleşik arayüz)
+litellm>=1.83.0,!=1.82.7,!=1.82.8
+openai>=1.30
+anthropic>=0.28
+google-generativeai>=0.7
+cohere>=5.0
+ollama>=0.2
+
+# Graph RAG
+networkx>=3.3
+python-louvain>=0.16
+
+# RAGAS değerlendirme
+ragas>=0.1.14
+langchain>=0.2
+langchain-openai>=0.1
+langchain-community>=0.2
+
+# ColBERT
+pylate>=1.1
+
+# Yardımcı
+numpy>=1.26
+torch>=2.2
+tqdm>=4.66
+pyyaml>=6.0
+rich>=13.0
+pandas>=2.1
+spacy>=3.7
+# spaCy çok dilli model: python -m spacy download xx_sent_ud_sm

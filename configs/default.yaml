@@ -1,0 +1,174 @@
+# ─── Document ─────────────────────────────────────────────────────────────────
+document:
+  path: "akbank_earnings_presentation_4q2025.pdf"
+  language: "en"
+
+# ─── Chunking Strategies ──────────────────────────────────────────────────────
+chunking:
+  strategies:
+    - name: fixed
+      chunk_size: 512
+      chunk_overlap: 64
+    - name: recursive
+      chunk_size: 512
+      chunk_overlap: 64
+      separators: ["\n\n", "\n", ". ", " "]
+    - name: semantic
+      breakpoint_threshold: 0.8
+      min_chunk_size: 100
+    - name: sentence
+      sentences_per_chunk: 5
+      overlap_sentences: 1
+    - name: page
+      # 1 page = 1 chunk; recommended for ColPali
+
+# ─── Embedding ────────────────────────────────────────────────────────────────
+embedding:
+  provider: "local"       # local | openai | cohere | ollama
+  model: "BAAI/bge-m3"
+  device: "cuda"          # cuda | cpu
+  batch_size: 32
+  # For OpenAI:
+  # provider: "openai"
+  # model: "text-embedding-3-small"
+  # For Cohere:
+  # provider: "cohere"
+  # model: "embed-multilingual-v3.0"
+  # For Ollama:
+  # provider: "ollama"
+  # model: "nomic-embed-text"
+  # host: "http://127.0.0.1:11434"
+
+# ─── Vector Store ─────────────────────────────────────────────────────────────
+vector_store:
+  type: "chromadb"
+  persist_dir: "chroma_db"
+  distance_metric: "cosine"
+
+# ─── Sparse / BM25 ────────────────────────────────────────────────────────────
+sparse:
+  type: "bm25"
+  k1: 1.5
+  b: 0.75
+
+# ─── Retrieval ────────────────────────────────────────────────────────────────
+retrieval:
+  top_k: 10
+  pool_size: 50
+  fusion: "rrf"           # rrf | weighted
+  rrf_k: 60
+  alpha: 0.6              # for weighted fusion: alpha*dense + (1-alpha)*sparse
+
+# ─── LLM ──────────────────────────────────────────────────────────────────────
+llm:
+  provider: "ollama"      # openai | anthropic | google | cohere | ollama
+  model: "gemma4"
+  api_base: "http://127.0.0.1:11434"
+  temperature: 0.0
+  max_tokens: 1024
+  # For OpenAI:
+  # provider: "openai"
+  # model: "gpt-4o-mini"
+  # For Anthropic:
+  # provider: "anthropic"
+  # model: "claude-3-5-haiku-20241022"
+  # For Google:
+  # provider: "google"
+  # model: "gemini-2.0-flash"
+  # API keys are read from environment variables:
+  # OPENAI_API_KEY, ANTHROPIC_API_KEY, GOOGLE_API_KEY, COHERE_API_KEY
+
+# ─── ColBERT Reranking ────────────────────────────────────────────────────────
+colbert:
+  library: "pylate"       # pylate | ragatouille
+  model: "colbert-ir/colbertv2.0"
+  top_k_rerank: 10
+  index_pool: 30          # candidate pool size sent to ColBERT
+
+# ─── ColPali ──────────────────────────────────────────────────────────────────
+colpali:
+  model: "vidore/colpali-v1.2"
+  device: "cuda"          # ~8 GB VRAM recommended; CPU fallback automatic
+  dpi: 150                # PDF -> PNG resolution
+  top_k_pages: 5
+  batch_size: 4
+
+# ─── Graph RAG ────────────────────────────────────────────────────────────────
+graph_rag:
+  extraction_llm: "ollama/gemma4"    # LLM for entity extraction
+  api_base: "http://127.0.0.1:11434"
+  max_tokens: 1024          # matches the frozen build's budget; the _parse_json
+                            # salvage (not a bigger budget) is what recovers
+                            # entities from truncated table extractions
+  max_entities_per_chunk: 20
+  max_hops: 2             # graph traversal depth
+  community_algorithm: "louvain"
+  entity_types:
+    - ORG
+    - PERSON
+    - MONEY
+    - PERCENT
+    - DATE
+    - METRIC
+    - PRODUCT
+    - LOC
+
+# ─── RAGAS Evaluation ─────────────────────────────────────────────────────────
+evaluation:
+  metrics:
+    - faithfulness
+    - answer_relevancy
+    - context_precision
+    - context_recall
+    - answer_correctness
+  ragas_llm:
+    provider: "ollama"
+    model: "qwen3:14b"        # large + reasoning off: reliably produces nested RAGAS schemas (answer_correctness)
+    reasoning: false          # qwen3 is a thinking model -> thinking OFF in the judge (avoids token waste + <think>)
+    # format: null            # format=json can be disabled if needed (had no effect on this issue)
+    api_base: "http://127.0.0.1:11434"
+  ragas_embeddings:
+    provider: "ollama"
+    model: "nomic-embed-text" # or any other local embedding model you want to use
+    api_base: "http://127.0.0.1:11434"
+  batch_size: 1
+# ─── Pipelines to Run ─────────────────────────────────────────────────────────
+pipelines:
+  naive_rag:
+    enabled: false
+    chunking_strategy: fixed
+  hybrid_rag:
+    enabled: false
+    chunking_strategy: recursive
+  hybrid_colbert_rag:
+    enabled: false
+    chunking_strategy: semantic
+  colpali_rag:
+    enabled: false        # ColPali runs in a separate environment: python scripts/run_colpali.py
+
+  # Session 4/5 tuning variants (hybrid_rag_v2/v3, graph_rag_v2/v3) RETIRED (Session 8) ->
+  # archive/deprecated_pipelines/. Superseded by clean-foundation results; v4 is the graph datapoint.
+  graph_rag_v4:
+    enabled: false        # run via: --pipeline graph_rag_v4
+    chunking_strategy: sentence
+    # Full rewrite: English two-pass extraction, cross-chunk entity linking,
+    # co-occurrence fallback edges, community summaries ranked last in RAGAS.
+    top_k: 10
+    summary_max_chars: 500
+
+  # graph_rag_v5/v6/v7 RETIRED (Session 8): community-detection tuning (Louvain r=1.5 / Leiden /
+  # sliding-window extraction) that addressed the dark-chunk symptom — an extraction artifact since
+  # fixed by Docling+EasyOCR. v4 kept as the graph datapoint. Archived: archive/deprecated_pipelines/.
+
+# ─── QA Dataset Generation ────────────────────────────────────────────────────
+qa_generation:
+  n_questions: 50
+  doc_title: "Akbank 4Q2025 Earnings Presentation"
+  question_types:
+    - factoid
+    - comparison
+    - multi_hop
+  llm:
+    provider: "ollama"
+    model: "gemma4"
+    api_base: "http://127.0.0.1:11434"

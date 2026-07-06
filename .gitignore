@@ -1,0 +1,54 @@
+# ─── Python ───────────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# ─── Virtual environments ─────────────────────────────────────────────────────
+venv/
+venv_colpali/
+.venv/
+.venv_*/
+env/
+
+# ─── Generated data / indexes / outputs (large, reproducible) ─────────────────
+data/
+chroma_db/
+results/
+logs/
+scratch/
+*.log
+
+# ─── Model / index artifacts ──────────────────────────────────────────────────
+*.pt
+*.pkl
+*.jsonl.gz
+
+# ─── Internal working notes (not part of the published project) ───────────────
+memory/
+.claude/
+session_summary_*.md
+project_instructions.md
+opus_qa_authoring_prompt.md
+qa_regeneration_spec.md
+ocr_test_*.md
+
+# ─── Article drafts (published separately) ────────────────────────────────────
+articles/
+
+# ─── Superseded / experimental code kept only locally ─────────────────────────
+archive/
+rag_eval/graph/backup/
+rag_eval/graph/extractor.py
+rag_eval/graph/graph_builder.py
+scripts/test_*.py
+scripts/_fix_qa.py
+
+# ─── OS / editor / misc cruft ─────────────────────────────────────────────────
+*:Zone.Identifier
+*Zone.Identifier
+=*
+.DS_Store
+.idea/
+.vscode/
